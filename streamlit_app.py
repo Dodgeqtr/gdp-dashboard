@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
-import math
 from pathlib import Path
+from src.metrics import format_gdp_metric
 
 # Set the title and favicon that appear in the Browser's tab bar.
 st.set_page_config(
@@ -133,19 +133,15 @@ for i, country in enumerate(selected_countries):
     col = cols[i % len(cols)]
 
     with col:
-        first_gdp = first_year[first_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-        last_gdp = last_year[last_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-
-        if math.isnan(first_gdp):
-            growth = 'n/a'
-            delta_color = 'off'
-        else:
-            growth = f'{last_gdp / first_gdp:,.2f}x'
-            delta_color = 'normal'
-
+        initial = first_year.loc[first_year['Country Code'] == country, 'GDP']
+        final = last_year.loc[last_year['Country Code'] == country, 'GDP']
+        value, growth, delta_color = format_gdp_metric(
+            initial.iloc[0] if not initial.empty else None,
+            final.iloc[0] if not final.empty else None,
+        )
         st.metric(
             label=f'{country} GDP',
-            value=f'{last_gdp:,.0f}B',
+            value=value,
             delta=growth,
-            delta_color=delta_color
+            delta_color=delta_color,
         )
