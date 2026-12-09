@@ -31,3 +31,17 @@ jobs:
 
       - name: Run GDP metric regression tests
         run: python -m unittest discover -s tests -v
+      - name: Smoke-test Streamlit HTTP startup
+        run: |
+          streamlit run streamlit_app.py --server.headless=true --server.address=127.0.0.1 --server.port=18501 > /tmp/jojo-streamlit-smoke.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18501/_stcore/health | grep -q 'ok'; then
+              echo 'Streamlit HTTP health check passed'
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/jojo-streamlit-smoke.log
+          exit 1
