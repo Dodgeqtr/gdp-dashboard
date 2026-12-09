@@ -1,13 +1,30 @@
-name: Sovereign CI Workflow
+name: GDP dashboard Python checks
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+    branches: [main]
+permissions:
+  contents: read
 jobs:
-  build-and-test:
+  validate:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - name: Verify Architecture
-      run: echo "Sovereign Repository Architecture Verified"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dashboard dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile Python code
+        run: python -m compileall -q streamlit_app.py src
+      - name: Validate GDP data columns
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          df = pd.read_csv('data/gdp_data.csv', nrows=3)
+          assert {'Country Code', '1960', '2022'}.issubset(df.columns)
+          assert len(df) > 0
+          print('Data schema verified')
+          PY
