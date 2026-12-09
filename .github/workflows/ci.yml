@@ -28,3 +28,6 @@ jobs:
           assert len(df) > 0
           print('Data schema verified')
           PY
+
+      - name: Run GDP metric regression tests
+        run: python -m unittest discover -s tests -v
