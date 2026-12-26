@@ -17,7 +17,7 @@
       ]
     }
   },
-  "updateContentCommand": "if [ -f packages.txt ]; then sudo apt update && sudo xargs apt install -y <packages.txt || exit 1; fi; python3 -m pip install --user -r requirements.txt && echo '✅ Packages installed and Requirements met'",
+  "updateContentCommand": "if [ -f packages.txt ]; then sudo apt update && sudo xargs apt install -y <packages.txt || exit 1; fi; python3 -m pip install --user --upgrade pip==26.3 && python3 -m pip --version && python3 -m pip install --user -r requirements.txt && echo '✅ Packages installed and Requirements met'",
   "postAttachCommand": {
     "server": "python3 -m streamlit run streamlit_app.py --server.address=127.0.0.1 --server.headless=true --server.enableCORS=true --server.enableXsrfProtection=true --browser.gatherUsageStats=false"
   },
