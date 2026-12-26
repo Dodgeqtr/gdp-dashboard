@@ -12,3 +12,12 @@ class GDPMetricTests(unittest.TestCase):
         self.assertEqual(format_gdp_metric(0, 2_000_000_000), ("2B", "n/a", "off"))
     def test_missing_both(self):
         self.assertEqual(format_gdp_metric(None, None), ("n/a", "n/a", "off"))
+
+    def test_none_previous_preserves_current_value(self):
+        self.assertEqual(format_gdp_metric(None, 2_000_000_000), ("2B", "n/a", "off"))
+
+    def test_invalid_previous_preserves_current_value(self):
+        self.assertEqual(format_gdp_metric("missing", 2_000_000_000), ("2B", "n/a", "off"))
+
+    def test_overflowing_growth_never_displays_infinity(self):
+        self.assertEqual(format_gdp_metric(1e-300, 2e9), ("2B", "n/a", "off"))

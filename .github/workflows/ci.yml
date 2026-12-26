@@ -45,3 +45,21 @@ jobs:
           done
           cat /tmp/jojo-streamlit-smoke.log
           exit 1
+
+  security-audit:
+    name: Full runtime dependency security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install application and audit tooling separately
+        run: |
+          python -m venv /tmp/gdp-runtime
+          /tmp/gdp-runtime/bin/python -m pip install -r requirements.txt
+          /tmp/gdp-runtime/bin/python -m pip check
+          python -m pip install pip-audit==2.10.1
+      - name: Audit the installed application runtime (fail on findings)
+        run: python -m pip_audit --path /tmp/gdp-runtime/lib/python3.12/site-packages

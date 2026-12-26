@@ -75,6 +75,11 @@ But it's otherwise a great (and did I mention _free_?) source of data.
 ''
 ''
 
+countries = gdp_df['Country Code'].dropna().unique().tolist()
+if not countries:
+    st.warning("No countries are available in the data.")
+    st.stop()
+
 min_value = gdp_df['Year'].min()
 max_value = gdp_df['Year'].max()
 
@@ -84,15 +89,16 @@ from_year, to_year = st.slider(
     max_value=max_value,
     value=[min_value, max_value])
 
-countries = gdp_df['Country Code'].unique()
-
-if not len(countries):
-    st.warning("Select at least one country")
-
+preferred_countries = ['DEU', 'FRA', 'GBR', 'BRA', 'MEX', 'JPN']
+default_countries = [country for country in preferred_countries if country in countries]
 selected_countries = st.multiselect(
     'Which countries would you like to view?',
     countries,
-    ['DEU', 'FRA', 'GBR', 'BRA', 'MEX', 'JPN'])
+    default_countries or countries[:1])
+
+if not selected_countries:
+    st.warning("Select at least one country")
+    st.stop()
 
 ''
 ''
