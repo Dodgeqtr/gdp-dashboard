@@ -10,12 +10,19 @@ def format_gdp_metric(first, last):
     Values are GDP in US dollars, or None/NaN for missing observations.
     """
     try:
-        first, last = float(first), float(last)
-    except (ValueError, TypeError):
+        last = float(last)
+    except (ValueError, TypeError, OverflowError):
         return ("n/a", "n/a", "off")
     if not math.isfinite(last):
         return ("n/a", "n/a", "off")
     value = f"{last / 1_000_000_000:,.0f}B"
+    try:
+        first = float(first)
+    except (ValueError, TypeError, OverflowError):
+        return (value, "n/a", "off")
     if not math.isfinite(first) or first <= 0 or last < 0:
         return (value, "n/a", "off")
-    return (value, f"{last / first:,.2f}x", "normal")
+    growth = last / first
+    if not math.isfinite(growth):
+        return (value, "n/a", "off")
+    return (value, f"{growth:,.2f}x", "normal")

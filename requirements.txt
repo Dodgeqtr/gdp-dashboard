@@ -1,2 +1,4 @@
-streamlit
-pandas
+# Tested Python 3.12 runtime; transitive bounds in constraints.txt.
+-c constraints.txt
+streamlit==1.69.0
+pandas==3.1.2
